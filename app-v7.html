@@ -1675,6 +1675,9 @@ const VOICE_COMMANDS = {
 // This handles cross-language commands without needing new mic sessions
 function checkVoiceCommandAllLangs(text) {
   const lower = text.toLowerCase().trim();
+  // Voice language switching: never in Auto mode, and only for short phrases like "English" / "switch to Hebrew"
+  if (micLang === 'auto') return false;
+  if (lower.split(/\s+/).length > 4) return false;
 
   // Direct keyword check (works when recognizer gets it right)
   if (checkVoiceCommand(text)) return true;
