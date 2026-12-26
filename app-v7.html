@@ -995,7 +995,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function saveIgorSettings() {
   var oaiEl = document.getElementById('oai-key-input');
-  if (oaiEl) { var ok = oaiEl.value.trim(); if (ok) { localStorage.setItem('openai_key', ok); addBubble('ai', '🎙️ OpenAI voice recognition enabled.'); } }
+  if (oaiEl) {
+    var ok = oaiEl.value.replace(/\s+/g, '');
+    if (ok) {
+      localStorage.setItem('openai_key', ok);
+      var tail = ok.slice(-4), head = ok.slice(0, 3);
+      addBubble('ai', '🎙️ Testing OpenAI key (' + head + '…' + tail + ', ' + ok.length + ' chars)…');
+      fetch('https://api.openai.com/v1/models', { headers: { 'Authorization': 'Bearer ' + ok } })
+        .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {r:r,j:j}; }); })
+        .then(function(x){ addBubble('ai', x.r.ok ? '✅ OpenAI key works.' : '❌ OpenAI says: ' + x.r.status + ' ' + ((x.j.error && x.j.error.message) || '')); })
+        .catch(function(e){ addBubble('ai', '❌ Could not reach OpenAI: ' + e.message); });
+    }
+  }
   var key = document.getElementById('el-key-input').value.trim();
   var voiceId = document.getElementById('el-voice-input').value.trim();
   if (!key && !voiceId) return;
@@ -1354,7 +1365,7 @@ async function startGeminiSTT(lang) {
           const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { 'Authorization': 'Bearer ' + oaiKey }, body: fd });
           const j = await r.json().catch(() => ({}));
           if (r.ok) { text = (j.text || '').trim(); break; }
-          if (r.status === 401) throw new Error('OpenAI key rejected');
+          if (r.status === 401) throw new Error('OpenAI key rejected (key ends ' + oaiKey.slice(-4) + ', ' + oaiKey.length + ' chars): ' + ((j.error && j.error.message) || ''));
           if (model === 'whisper-1') throw new Error((j.error && j.error.message) || ('OpenAI HTTP ' + r.status));
         }
       } else {
