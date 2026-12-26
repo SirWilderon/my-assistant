@@ -1361,7 +1361,7 @@ async function startGeminiSTT(lang) {
           fd.append('file', blob, 'voice.' + ext);
           fd.append('model', model);
           if (langMap[lang]) fd.append('language', langMap[lang]);
-          fd.append('prompt', 'Voice commands to a personal assistant: add task, remind me to, הוסף משימה, תזכיר לי, добавь задачу, напомни мне.');
+          fd.append('prompt', 'Voice commands to a personal assistant, spoken in English, Hebrew or Russian: add task, remind me to, הוסף משימה, תזכיר לי, добавь задачу, напомни мне. Transcribe each language in its own script. Never write English words in Cyrillic or Hebrew letters, even with an accent.');
           const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { 'Authorization': 'Bearer ' + oaiKey }, body: fd });
           const j = await r.json().catch(() => ({}));
           if (r.ok) { text = (j.text || '').trim(); break; }
@@ -2587,6 +2587,8 @@ async function checkTodoVoiceCommand(text) {
   const patterns = [
     /^(?:add (?:a |the |new )?tasks?|ad task|at task|edit task|new task|add to[- ]?do|add todo)[,:.\s]+(.+)/i,
     /^(?:remind me to|reminder to|reminder)[,:.\s]+(.+)/i,
+    /^(?:эд|эдд|ад|ед)\s+(?:таск|таски|теск)[,:.\s]+(.+)/i,
+    /^(?:אד|אדד|אד')\s+(?:טאסק|טסק)[,:.\s]+(.+)/i,
     /^(?:task)[,:.\s]+(.+)/i,
     /^(?:הוסף|אוסף|תוסיף|להוסיף|הוספת)\s+(?:לי\s+)?(?:משימה|משימת|משימות)[,:.\s]*(.+)/i,
     /^(?:משימה חדשה)[,:.\s]+(.+)/i,
